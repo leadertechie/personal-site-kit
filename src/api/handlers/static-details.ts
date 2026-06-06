@@ -1,3 +1,5 @@
+import { getDefaultLogger } from '../../telemetry-init.js';
+
 const DEFAULT_STATIC_DETAILS = {
   siteTitle: "My Personal Website",
   copyright: "2026 My Personal Website",
@@ -7,6 +9,7 @@ const DEFAULT_STATIC_DETAILS = {
 };
 
 export async function handleStaticDetails(env?: any, method?: string, _body?: any): Promise<Response> {
+  const log = getDefaultLogger('personal-site-kit:static');
   try {
     if (!env?.CONTENT_BUCKET) {
       return new Response(JSON.stringify(DEFAULT_STATIC_DETAILS), {
@@ -40,7 +43,7 @@ export async function handleStaticDetails(env?: any, method?: string, _body?: an
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    console.error('Error serving static details:', error);
+    log.error('Error serving static details', { error: String(error) });
     return new Response(JSON.stringify(DEFAULT_STATIC_DETAILS), {
       headers: { 'Content-Type': 'application/json' },
     });

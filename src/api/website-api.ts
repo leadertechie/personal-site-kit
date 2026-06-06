@@ -1,4 +1,5 @@
 import { createErrorResponse } from './utils';
+import { getDefaultLogger, configureR2Logging } from '../telemetry-init.js';
 import { handleAboutMe, clearContentCache } from './handlers/about-me';
 import { handleHome } from './handlers/home';
 import { handleInfo } from './handlers/info';
@@ -67,6 +68,7 @@ export class WebsiteAPI {
   }
 
   public async fetch(request: Request, env: any): Promise<Response> {
+    configureR2Logging(env);
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || url.origin;
 
@@ -160,7 +162,7 @@ export class WebsiteAPI {
           return this.addAdminCORSHeaders(createErrorResponse('Route not found', 404), origin);
       }
     } catch (error) {
-      console.error('API Error:', error);
+      getDefaultLogger('personal-site-kit:api').error('API Error', { error: String(error) });
       return this.addCORSHeaders(createErrorResponse('Internal server error', 500));
     }
   }

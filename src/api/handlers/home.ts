@@ -1,6 +1,7 @@
 // Home page content handler
 
 import { R2ContentLoader, type ContentNode } from '@leadertechie/r2tohtml';
+import { getDefaultLogger } from '../../telemetry-init.js';
 
 interface HomeApiResponse {
   contentNodes: ContentNode[];
@@ -43,6 +44,7 @@ export function clearContentCache() {
 }
 
 export async function handleHome(env?: any): Promise<Response> {
+  const log = getDefaultLogger('personal-site-kit:home');
   try {
     if (!env?.CONTENT_BUCKET) {
       return new Response(JSON.stringify({ error: 'Content bucket not configured' }), {
@@ -76,7 +78,7 @@ export async function handleHome(env?: any): Promise<Response> {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    console.error('Error serving home content:', error);
+    log.error('Error serving home content', { error: String(error) });
     return new Response(JSON.stringify({ error: 'Content not available' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },

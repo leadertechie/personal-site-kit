@@ -1,3 +1,4 @@
+import { configureR2Logging } from '../telemetry-init.js';
 import { WebsiteAPI } from './website-api';
 export { WebsiteAPI };
 export type { APIHandler } from './website-api';

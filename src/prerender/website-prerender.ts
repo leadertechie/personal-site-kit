@@ -1,3 +1,4 @@
+import { getDefaultLogger, configureR2Logging } from '../telemetry-init.js';
 import { createHtmlTemplate, TemplateProps } from './template';
 import { IFooterLink, IRoute, generatePageContent } from './page-content';
 
@@ -72,7 +73,7 @@ export class WebsitePrerender {
         }
       }
     } catch (e) {
-      console.warn("Asset discovery failed:", e);
+      getDefaultLogger('personal-site-kit:prerender').warn('Asset discovery failed', { error: String(e) });
     }
 
     return { js: "/assets/index.js", css: "/assets/index.css" };
@@ -124,6 +125,7 @@ export class WebsitePrerender {
   }
 
   public async fetch(request: Request, env: any, ctx: any): Promise<Response> {
+    configureR2Logging(env);
     const url = new URL(request.url);
     const apiUrl = env?.API_URL || `${url.origin}/api`;
     const baseSiteUrl = env?.BASE_SITE_URL || url.origin;

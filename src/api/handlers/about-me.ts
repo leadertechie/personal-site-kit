@@ -1,6 +1,7 @@
 // Simple JSON response handler for Cloudflare Workers
 
 import { R2ContentLoader, type ContentNode } from '@leadertechie/r2tohtml';
+import { getDefaultLogger } from '../../telemetry-init.js';
 
 interface Profile {
   name: string;
@@ -54,8 +55,9 @@ export function clearContentCache() {
 }
 
 export async function handleAboutMe(env?: any): Promise<Response> {
+  const log = getDefaultLogger('personal-site-kit:about-me');
   try {
-    console.log('handleAboutMe: env?.CONTENT_BUCKET =', !!env?.CONTENT_BUCKET);
+    log.info('env?.CONTENT_BUCKET =', { hasBucket: !!env?.CONTENT_BUCKET });
     
     if (!env?.CONTENT_BUCKET) {
       return new Response(JSON.stringify({ error: 'Content bucket not configured', env: !!env }), {
@@ -71,7 +73,7 @@ export async function handleAboutMe(env?: any): Promise<Response> {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    console.log('handleAboutMe: r2 created, fetching data');
+    log.info('r2 created, fetching data');
 
     const [profileObj, rendered] = await Promise.all([
       r2.getObject('profile.json'),
@@ -95,7 +97,7 @@ export async function handleAboutMe(env?: any): Promise<Response> {
     if (profileObj) {
       profile = await profileObj.json() as Profile;
     }
-    console.log('handleAboutMe: profile loaded:', profile.name);
+    log.info('profile loaded', { name: profile.name });
 
     const responseData: AboutMeApiResponse = {
       profile,
@@ -107,7 +109,7 @@ export async function handleAboutMe(env?: any): Promise<Response> {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    console.error('Error serving aboutme content:', error);
+    log.error('Error serving aboutme content', { error: String(error) });
     return new Response(JSON.stringify({ error: 'Content not available', message: String(error) }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
