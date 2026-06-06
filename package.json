@@ -45,9 +45,9 @@
     "lint:fix": "eslint \"src/**/*.ts\" --fix"
   },
   "dependencies": {
-    "@leadertechie/md2html": "^0.1.0-alpha.20",
-    "@leadertechie/md2interact": "^0.1.0-alpha.4",
-    "@leadertechie/r2tohtml": "^0.1.0-alpha.17",
+    "@leadertechie/md2html": "^0.1.0-alpha.23",
+    "@leadertechie/md2interact": "^0.1.0-alpha.5",
+    "@leadertechie/r2tohtml": "^0.1.0-alpha.19",
     "lit": "^3.2.1"
   },
   "devDependencies": {
