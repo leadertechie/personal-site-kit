@@ -53,7 +53,7 @@ async function getAssetPaths(baseSiteUrl: string): Promise<{ js: string; css: st
       }
     }
   } catch (e) {
-    console.warn("Asset discovery failed:", e);
+    getDefaultLogger('personal-site-kit:template').warn('Asset discovery failed', { error: String(e) });
   } finally {
     isDiscovering = false;
   }

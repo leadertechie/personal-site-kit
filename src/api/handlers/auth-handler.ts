@@ -1,4 +1,5 @@
 import { createJSONResponse, createErrorResponse } from '../utils';
+import { getDefaultLogger } from '../../telemetry-init.js';
 import {
   setupAuth,
   checkRateLimit,
@@ -58,21 +59,22 @@ export async function handleAuth(request: Request, env: any, subpath: string): P
 }
 
 async function handleSetup(request: Request, env: any, clientIP: string, origin: string): Promise<Response> {
-  console.log('handleSetup: starting setup, env.KV exists:', !!env.KV);
+  const log = getDefaultLogger('personal-site-kit:auth');
+  log.info(' starting setup, env.KV exists:', !!env.KV);
   if (request.method !== 'POST') {
     return createErrorResponse('Method not allowed', 405);
   }
 
   try {
     const existing = await getAuthStore(env);
-    console.log('handleSetup: existing store check:', !!existing);
+    log.info(' existing store check:', !!existing);
     if (existing) {
       return createErrorResponse('Admin already configured. Use /auth/login to login.', 400);
     }
 
     const body = await request.json();
     const { username, password } = body;
-    console.log('handleSetup: body parsed, username:', username);
+    log.info(' body parsed, username:', username);
 
     if (!username || !password) {
       return createErrorResponse('Username and password required', 400);
@@ -82,18 +84,18 @@ async function handleSetup(request: Request, env: any, clientIP: string, origin:
       return createErrorResponse('Username must be 3+ chars, password must be 8+ chars', 400);
     }
 
-    console.log('handleSetup: calling setupAuth');
+    log.info(' calling setupAuth');
     await setupAuth(env, username, password);
-    console.log('handleSetup: setupAuth successful');
+    log.info(' setupAuth successful');
     await clearRateLimit(env, clientIP);
 
     const token = crypto.randomUUID();
-    console.log('handleSetup: session token generated');
+    log.info(' session token generated');
     await env.KV.put(`session:${token}`, JSON.stringify({
       createdAt: Date.now(),
       expiresAt: Date.now() + (7 * 24 * 60 * 60 * 1000)
     }), { expirationTtl: 7 * 24 * 60 * 60 });
-    console.log('handleSetup: session stored in KV');
+    log.info(' session stored in KV');
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
@@ -109,7 +111,7 @@ async function handleSetup(request: Request, env: any, clientIP: string, origin:
       headers
     });
   } catch (e) {
-    console.error('handleSetup: error occurred:', e);
+    log.error(' error occurred:', e);
     return createErrorResponse('Internal server error: ' + (e as Error).message, 500);
   }
 }

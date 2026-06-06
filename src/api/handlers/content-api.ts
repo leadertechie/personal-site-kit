@@ -1,6 +1,7 @@
 // Content handler for blogs, stories, and search
 
 import { createJSONResponse, createErrorResponse } from '../utils';
+import { getDefaultLogger } from '../../telemetry-init.js';
 import {
   checkContentBucket,
   getCachedOrFetch,
@@ -25,7 +26,7 @@ export async function handleBlogs(env?: any, slug?: string, latest?: number): Pr
 
     return createJSONResponse(result);
   } catch (error) {
-    console.error('Error serving blogs:', error);
+    getDefaultLogger('personal-site-kit:content').error('Error serving blogs', { error: String(error) });
     return createErrorResponse('Blog not found', 404);
   }
 }
@@ -46,7 +47,7 @@ export async function handleStories(env?: any, slug?: string, latest?: number): 
 
     return createJSONResponse(result);
   } catch (error) {
-    console.error('Error serving stories:', error);
+    getDefaultLogger('personal-site-kit:content').error('Error serving stories', { error: String(error) });
     return createErrorResponse('Story not found', 404);
   }
 }
@@ -66,7 +67,7 @@ export async function handleSearch(env?: any, query?: string): Promise<Response>
 
     return createJSONResponse(searchResults);
   } catch (error) {
-    console.error('Error serving search:', error);
+    getDefaultLogger('personal-site-kit:content').error('Error serving search', { error: String(error) });
     return createErrorResponse('Search failed', 500);
   }
 }

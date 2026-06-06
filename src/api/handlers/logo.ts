@@ -1,3 +1,5 @@
+import { getDefaultLogger } from '../../telemetry-init.js';
+
 const PLACEHOLDER_LOGO = `<svg width="600" height="320" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
   <style>
     .text-main { 
@@ -21,6 +23,7 @@ const PLACEHOLDER_LOGO = `<svg width="600" height="320" viewBox="0 0 600 320" xm
 </svg>`;
 
 export async function handleLogo(env?: any): Promise<Response> {
+  const log = getDefaultLogger('personal-site-kit:logo');
   try {
     // Try to get logo from R2
     if (env?.CONTENT_BUCKET) {
@@ -44,7 +47,7 @@ export async function handleLogo(env?: any): Promise<Response> {
       },
     });
   } catch (error) {
-    console.error('Error serving logo:', error);
+    log.error('Error serving logo', { error: String(error) });
     return new Response(PLACEHOLDER_LOGO, {
       headers: {
         'Content-Type': 'image/svg+xml',
